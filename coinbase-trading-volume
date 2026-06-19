@@ -1,0 +1,68 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+data = [
+    {'quarter':'Q2 23', 'institutional':78,  'retail':14},
+    {'quarter':'Q3 23', 'institutional':65,  'retail':11},
+    {'quarter':'Q4 23', 'institutional':125, 'retail':29},
+    {'quarter':'Q1 24', 'institutional':256, 'retail':56},
+    {'quarter':'Q2 24', 'institutional':189, 'retail':37},
+    {'quarter':'Q3 24', 'institutional':151, 'retail':34},
+    {'quarter':'Q4 24', 'institutional':345, 'retail':94},
+    {'quarter':'Q1 25', 'institutional':315, 'retail':78},
+    # UPDATED ROWS:
+    {'quarter':'Q2 25', 'institutional':214, 'retail':47},  # total 261, ~18%
+    {'quarter':'Q3 25', 'institutional':251, 'retail':59},  # total 310, 19%
+]
+
+df = pd.DataFrame(data)
+
+# Calculating totals and retail %
+df['total'] = df['institutional'] + df['retail']
+df['retail_pct'] = df['retail'] / df['total'] * 100
+
+# Graph setup
+fig, ax1 = plt.subplots(figsize=(14, 9))
+ax2 = ax1.twinx()
+
+# Axis labels
+ax1.set_ylabel('Volume (US$ billion)', fontsize=13)
+ax2.set_ylabel('Retail %', fontsize=13)
+
+# Bars for Institutional and Retail
+ax1.bar(df['quarter'], df['institutional'], label='Institutional', color='mediumpurple')
+ax1.bar(df['quarter'], df['retail'], bottom=df['institutional'], label='Retail', color='lightgray')
+
+# Line for Retail %
+ax2.plot(df['quarter'], df['retail_pct'], marker='o', linewidth=2.5, color='black', label='Retail %')
+
+# Annotations for Retail % line
+for i, val in enumerate(df['retail_pct']):
+    ax2.text(i, val - 0.15, f"{val:.0f}%", ha='center', va='top',
+             fontsize=12, fontweight='bold', color='black')
+
+# Label bar values
+for i in range(len(df)):
+    inst_val = df.loc[i, 'institutional']
+    ret_val = df.loc[i, 'retail']
+
+    # Institutional label
+    ax1.text(i, inst_val / 2, f"{inst_val}", ha='center', va='center',
+             color='white', fontsize=11, fontweight='bold')
+
+    # Retail label
+    ax1.text(i, inst_val + ret_val / 2 + 3, f"{ret_val}", ha='center', va='center',
+             color='black', fontsize=11, fontweight='bold')
+
+# Legend
+handles1, labels1 = ax1.get_legend_handles_labels()
+handles2, labels2 = ax2.get_legend_handles_labels()
+ax1.legend(handles1 + handles2, labels1 + labels2, loc='upper left', fontsize=11)
+
+# Final touches
+ax1.set_title('Coinbase Trading Volume (US$ Billion)', fontsize=18, fontweight='bold', pad=20)
+plt.xticks(rotation=45, fontsize=12)
+ax1.tick_params(axis='y', labelsize=11)
+ax2.tick_params(axis='y', labelsize=11)
+plt.tight_layout()
+plt.show()
